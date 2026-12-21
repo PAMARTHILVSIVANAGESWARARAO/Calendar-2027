@@ -20,18 +20,30 @@ function isValidMonthArray(data: unknown): data is MonthData[] {
   );
 }
 
+const fallbackMonths = fallbackData as MonthData[];
+const fallbackImageById = new Map<number, string>(
+  fallbackMonths.map((m) => [m.id, m.image])
+);
+
+function normalizeMonthImages(months: MonthData[]): MonthData[] {
+  return months.map((m) => ({
+    ...m,
+    image: m.image && m.image.trim().length > 0 ? m.image : fallbackImageById.get(m.id) ?? '',
+  }));
+}
+
 export function useCalendarData() {
   const [months, setMonths] = useState<MonthData[]>(() => {
     try {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (isValidMonthArray(parsed)) return parsed;
+        if (isValidMonthArray(parsed)) return normalizeMonthImages(parsed);
       }
     } catch {
       // Fall back to bundled snapshot
     }
-    return fallbackData as MonthData[];
+    return fallbackMonths;
   });
 
   const [source, setSource] = useState<'local' | 'live'>(() => {
@@ -64,12 +76,13 @@ export function useCalendarData() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (isValidMonthArray(data)) {
-        setMonths(data);
+        const normalized = normalizeMonthImages(data);
+        setMonths(normalized);
         setSource('live');
         const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         setLastSyncedAt(ts);
         try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          localStorage.setItem(CACHE_KEY, JSON.stringify(normalized));
           localStorage.setItem(CACHE_TIME_KEY, ts);
         } catch {
           // Ignore quota errors

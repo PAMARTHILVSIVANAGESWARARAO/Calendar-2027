@@ -189,3 +189,37 @@ export function buildWidgetEmbedCode(options: {
   </div>
 </div>`;
 }
+
+export function getMonthImageFilename(monthNameEn: string, year = 2027): string {
+  const safeMonth = monthNameEn.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return `daymark-${year}-${safeMonth}-calendar.webp`;
+}
+
+export async function downloadCalendarImage(
+  imageUrl: string,
+  monthNameEn: string,
+  year = 2027
+): Promise<'downloaded' | 'fallback'> {
+  if (!imageUrl) return 'fallback';
+  const filename = getMonthImageFilename(monthNameEn, year);
+
+  try {
+    const response = await fetch(imageUrl, { mode: 'cors' });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    return 'downloaded';
+  } catch {
+    return 'fallback';
+  }
+}
+

@@ -7,6 +7,7 @@ import {
   Download,
   Globe,
   Heart,
+  Image as ImageIcon,
   Layers,
   Menu,
   X,
@@ -24,6 +25,7 @@ import {
 import { MONTH_NAMES, MONTH_SHORT, WEEKDAYS_FULL, WEEKDAYS_SHORT } from '../utils/themes';
 import { ThemeControls } from './ThemeControls';
 import { MoonPhaseIcon } from './MoonPhaseIcon';
+import { MonthImageModal } from './MonthImageModal';
 
 interface LandingPageProps {
   months: MonthData[];
@@ -57,6 +59,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [contactMessage, setContactMessage] = useState('');
   const [contactError, setContactError] = useState('');
   const [contactSent, setContactSent] = useState(false);
+  const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [imageModalMonthId, setImageModalMonthId] = useState(defaultPreviewDate.mm);
 
   const allFestivals = useMemo(() => getAllFestivalsFlat(months), [months]);
   const previewMonthData = months.find((m) => m.id === previewMonth) ?? months[0];
@@ -445,11 +449,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                 </div>
               </div>
-              <p className="mt-3 text-right text-xs text-[var(--dm-text-subtle)]">
-                {lang === 'te'
-                  ? 'ప్రివ్యూలో ఏదైనా తేదీని క్లిక్ చేసి చూడండి — మూడు విభాగాలు తక్షణమే మారుతాయి.'
-                  : 'Click any date in the live preview above to test the three-panel layout.'}
-              </p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImageModalMonthId(previewMonth);
+                    setImageModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 font-semibold hover:underline cursor-pointer"
+                  style={{ color: 'var(--dm-accent)' }}
+                >
+                  <ImageIcon className="h-3.5 w-3.5" />
+                  <span>
+                    {lang === 'te'
+                      ? `${MONTH_NAMES.te[previewMonth - 1]} పూర్తి షీట్ (.webp) చూడండి`
+                      : `View full ${MONTH_NAMES.en[previewMonth - 1]} sheet (.webp)`}
+                  </span>
+                </button>
+                <p className="text-[var(--dm-text-subtle)]">
+                  {lang === 'te'
+                    ? 'ప్రివ్యూలో ఏదైనా తేదీని క్లిక్ చేసి చూడండి — మూడు విభాగాలు తక్షణమే మారుతాయి.'
+                    : 'Click any date in the live preview above to test the three-panel layout.'}
+                </p>
+              </div>
             </motion.div>
           </div>
         </section>
@@ -577,13 +599,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <Download className="h-5 w-5" style={{ color: 'var(--dm-accent)' }} />
                 <h3 className="mt-4 font-display text-xl font-bold text-[var(--dm-text)]">
                   {lang === 'te'
-                    ? '04. విడ్జెట్ సపోర్ట్ & .ICS ఎక్స్‌పోర్ట్'
-                    : '04. Widget studio and .ics export'}
+                    ? '04. పూర్తి నెల చిత్రాలు, విడ్జెట్లు & .ICS'
+                    : '04. Month sheets (.webp), widgets & .ics'}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--dm-text-muted)]">
                   {lang === 'te'
-                    ? 'ఏ రోజునైనా అందమైన PNG విడ్జెట్ కార్డ్‌గా డౌన్‌లోడ్ చేయండి, HTML ఎంబెడ్ కోడ్ కాపీ చేయండి, లేదా మీ ఫోన్ క్యాలెండర్‌లోకి .ics ఫైల్‌గా దిగుమతి చేసుకోండి.'
-                    : 'Download crisp PNG desktop widgets, copy embeddable HTML cards, toggle a floating mini widget inside the workspace, or export any month to .ics for Apple and Google Calendar.'}
+                    ? 'ప్రతి నెల యొక్క సంప్రదాయ తెలుగు .webp క్యాలెండర్ షీట్‌ను డైలాగ్‌లో జూమ్ చేసి చూడండి మరియు డౌన్‌లోడ్ చేయండి. అంతేకాకుండా PNG విడ్జెట్లు, HTML ఎంబెడ్ కోడ్ మరియు .ics ఎక్స్‌పోర్ట్ అందుబాటులో ఉన్నాయి.'
+                    : 'Preview, zoom, switch between, and download all 12 full-month traditional Telugu .webp calendar sheets in a dialog—plus PNG desktop widgets, HTML embed cards, floating mini widget, and .ics export.'}
                 </p>
               </motion.div>
             </div>
@@ -608,13 +630,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </h2>
                 <p className="mt-5 text-base leading-relaxed text-[var(--dm-text-muted)]">
                   {lang === 'te'
-                    ? 'Daymark 2027 క్యాలెండర్ పబ్లిక్ REST API నుండి సేకరించిన నిజమైన పండుగలు మరియు తిథి వివరాలను ఉపయోగిస్తుంది. API విశ్రాంతిలో ఉన్నా కూడా పూర్తి ఆఫ్‌లైన్ డేటా తక్షణమే లోడ్ అవుతుంది.'
-                    : 'Daymark combines the live 2027 REST API feed with an instant local snapshot so every tithi, paksha, Ekadashi, Purnima, Amavasya, and major festival loads immediately—even when external servers sleep.'}
+                    ? 'Daymark 2027 క్యాలెండర్ పబ్లిక్ REST API నుండి సేకరించిన నిజమైన పండుగలు, తిథి వివరాలు మరియు ప్రతి నెల యొక్క పూర్తి .webp క్యాలెండర్ షీట్‌లను ఉపయోగిస్తుంది. API విశ్రాంతిలో ఉన్నా కూడా పూర్తి ఆఫ్‌లైన్ డేటా తక్షణమే లోడ్ అవుతుంది.'
+                    : 'Daymark combines the live 2027 REST API feed with an instant local snapshot so every tithi, paksha, Ekadashi, Purnima, Amavasya, major festival, and all 12 full-month .webp calendar sheets are always one click away.'}
                 </p>
                 <p className="mt-4 text-sm leading-relaxed text-[var(--dm-text-muted)]">
                   {lang === 'te'
-                    ? 'డేటా మూలం: calendar-2027-rest-api-web-scraped.onrender.com'
-                    : 'Data source: calendar-2027-rest-api-web-scraped.onrender.com'}
+                    ? 'డేటా మూలం: calendar-2027-rest-api-web-scraped.onrender.com · చిత్రాలు: manatelugucalendar.com'
+                    : 'Data source: calendar-2027-rest-api-web-scraped.onrender.com · Sheet images: manatelugucalendar.com'}
                 </p>
               </div>
 
@@ -815,6 +837,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
       </footer>
+
+      <MonthImageModal
+        isOpen={imageModalOpen}
+        months={months}
+        activeMonthId={imageModalMonthId}
+        onChangeMonth={setImageModalMonthId}
+        lang={lang}
+        accent={accent}
+        onClose={() => setImageModalOpen(false)}
+      />
     </div>
   );
 };

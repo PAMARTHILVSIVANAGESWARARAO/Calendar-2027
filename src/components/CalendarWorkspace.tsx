@@ -23,6 +23,7 @@ import { DayFocusPanel } from './DayFocusPanel';
 import { CalendarGridPanel } from './CalendarGridPanel';
 import { MonthInsightsPanel } from './MonthInsightsPanel';
 import { FloatingWidget } from './FloatingWidget';
+import { MonthImageModal } from './MonthImageModal';
 
 type MobilePane = 'day' | 'calendar' | 'festivals';
 
@@ -82,6 +83,13 @@ export const CalendarWorkspace: React.FC<CalendarWorkspaceProps> = ({
   const [mobilePane, setMobilePane] = useState<MobilePane>('calendar');
   const [showFloatingWidget, setShowFloatingWidget] = useState(false);
   const [showMobileTheme, setShowMobileTheme] = useState(false);
+  const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [imageModalMonthId, setImageModalMonthId] = useState(defaultDate.mm);
+
+  const handleOpenMonthImage = (monthId: number) => {
+    setImageModalMonthId(monthId);
+    setImageModalOpen(true);
+  };
 
   const allFestivals = useMemo(() => getAllFestivalsFlat(months), [months]);
   const eventDates = useMemo(() => new Set(events.map((e) => e.dateKey)), [events]);
@@ -153,9 +161,10 @@ export const CalendarWorkspace: React.FC<CalendarWorkspaceProps> = ({
     return () => window.clearInterval(id);
   }, []);
 
-  // Keyboard shortcuts when not typing in an input
+  // Keyboard shortcuts when not typing in an input or viewing the sheet modal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (imageModalOpen) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'ArrowRight') {
@@ -373,6 +382,7 @@ export const CalendarWorkspace: React.FC<CalendarWorkspaceProps> = ({
             lastSyncedAt={lastSyncedAt}
             onJumpToday={handleJumpToday}
             isRealToday2027={isRealToday2027}
+            onOpenMonthImage={handleOpenMonthImage}
           />
         </div>
 
@@ -401,6 +411,7 @@ export const CalendarWorkspace: React.FC<CalendarWorkspaceProps> = ({
             showFloatingWidget={showFloatingWidget}
             onToggleFloatingWidget={() => setShowFloatingWidget((v) => !v)}
             nextMajorFestival={nextMajorFestival}
+            onOpenMonthImage={handleOpenMonthImage}
           />
         </div>
       </main>
@@ -420,6 +431,17 @@ export const CalendarWorkspace: React.FC<CalendarWorkspaceProps> = ({
           />
         )}
       </AnimatePresence>
+
+      {/* Full-Month Traditional Calendar Sheet (.webp) Viewer & Downloader */}
+      <MonthImageModal
+        isOpen={imageModalOpen}
+        months={months}
+        activeMonthId={imageModalMonthId}
+        onChangeMonth={setImageModalMonthId}
+        lang={lang}
+        accent={accent}
+        onClose={() => setImageModalOpen(false)}
+      />
     </div>
   );
 };

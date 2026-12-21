@@ -1,6 +1,6 @@
 # Daymark — Minimalist 2027 Calendar
 
-Daymark is a responsive, bilingual (**English & Telugu**) 2027 calendar web application built with **React**, **TypeScript**, **Tailwind CSS v4**, **DaisyUI v5**, and **Framer Motion**. It pairs a minimalist three-panel calendar workspace with daily tithi astrology, lunar phase visualization, monthly and full-year views, personal events, favorited days, multi-color light/dark themes, and downloadable widgets.
+Daymark is a responsive, bilingual (**English & Telugu**) 2027 calendar web application built with **React**, **TypeScript**, **Tailwind CSS v4**, **DaisyUI v5**, and **Framer Motion**. It pairs a minimalist three-panel calendar workspace with daily tithi astrology, lunar phase visualization, monthly and full-year views, full-month traditional Telugu `.webp` calendar sheet previews and downloads, personal events, favorited days, multi-color light/dark themes, and downloadable widgets.
 
 ---
 
@@ -8,7 +8,7 @@ Daymark is a responsive, bilingual (**English & Telugu**) 2027 calendar web appl
 
 ### 1. Landing Page & Local Onboarding
 - **Three-Zone Header**: Single-row navigation (`Features`, `Preview`, `About`, `Contact`) with a responsive mobile menu and primary **Access Calendar** action.
-- **Interactive Hero Preview**: Live miniature three-panel 2027 calendar card that updates instantly as you click dates, toggle language (`EN` / `తెలుగు`), switch accent colors, or toggle dark mode.
+- **Interactive Hero Preview**: Live miniature three-panel 2027 calendar card that updates instantly as you click dates, toggle language (`EN` / `తెలుగు`), switch accent colors, toggle dark mode, or open the preview month's full `.webp` calendar sheet directly in a dialog.
 - **Name Gate with `localStorage`**:
   - On first visit (when no name is saved), the app displays the landing page and clicking **Access Calendar** opens a DaisyUI modal prompting for your name.
   - Once saved in `localStorage`, returning visitors are routed straight into the calendar workspace.
@@ -27,29 +27,40 @@ Designed around three distinct vertical portions on desktop (`lg+`) and a compac
    - Previous/Next day step controls.
 
 2. **Center Panel — Minimalist Calendar Grid (`CalendarGridPanel.tsx`)**
-   - Clean month header with previous/next month arrows, **Jan 01 / Today** quick-jump button, **Sync API** button, and **Month / Year** view toggle.
+   - Clean month header with previous/next month arrows, **Jan 01 / Today** quick-jump button, **Sheet** (`.webp` image dialog) button, **Sync API** button, and **Month / Year** view toggle.
    - Horizontal 12-month strip (`Jan`–`Dec` / Telugu equivalents) for quick jumping.
    - Minimalist zero-padded calendar grid with subtle visual markers for **Festivals**, **Favorites**, **Personal Notes**, **Purnima**, and **Amavasya**.
    - **Full-Year 2027 Overview**: Compact 12-month grid showing festival and favorite markers across the entire year; clicking any day jumps right back to that date in Month view.
 
 3. **Right Panel — Festivals, Favorites, Notes & Widgets (`MonthInsightsPanel.tsx`)**
-   - **Festivals Tab**: Lists every festival in the selected month (with a one-click toggle to search the full year). Includes live search across English, Telugu, tithi, and month names, plus category filters (`All`, `Major`, `Ekadashi`, `Moon`, `Other`).
+   - **Festivals Tab**: Lists every festival in the selected month (with a one-click toggle to search the full year). Includes live search across English, Telugu, tithi, and month names, plus category filters (`All`, `Major`, `Ekadashi`, `Moon`, `Other`). Footer buttons provide instant access to the month's `.webp` **Month Sheet** and **Export `.ics`**.
    - **Saved Tab**: Displays all favorited days across 2027 with jump-to-date and remove actions.
    - **Notes Tab**: Chronological list of all personal events added across 2027.
    - **Widgets Tab**:
      - Live previews for the **Focus Day Widget** and **Next Festival Countdown Widget**.
      - **Floating Mini Widget** toggle pinned to the bottom-right corner.
+     - **View Month Sheet (`.webp`)** button to inspect and download the current month's traditional Telugu calendar sheet.
      - **Download PNG Widget** rendered cleanly via HTML5 Canvas using your active theme color, dark/light mode, and language.
      - **Copy Embed HTML** snippet for embedding the selected day card elsewhere.
      - **Export `.ics`** calendar file for the selected month's festivals and your personal events.
      - **Print Month Sheet** (`window.print()`) with print-specific CSS styling.
 
-### 3. Multi-Color Themes & Dark Mode
+### 3. Full-Month Calendar Sheet Viewer & Download (`.webp`)
+- Each month in the API response (`src/data/calendar2027.json` and live feed) includes an `image` URL pointing to the full traditional Telugu monthly calendar sheet (`.webp`).
+- Accessible from the **Home/Landing page** preview caption, the **Sheet** button in the center calendar toolbar, the **Festivals** tab footer, and the **Widgets** tab.
+- **Dialog Features (`MonthImageModal.tsx`)**:
+  - Smooth Framer Motion entrance/exit with light/dark theme styling and a crisp white frame around the calendar sheet.
+  - Built-in **12-month quick selector strip** (`Jan`–`Dec`) and prev/next arrows so you can browse every month without closing the dialog.
+  - **Zoom toggle** (click the image or toolbar button to switch between `Fit` and `Zoom` for reading detailed Rahu Kalam, Yamagandam, Durmuhurtham, varjyam, and festival text).
+  - **Download `.webp` button** that saves the file via `fetch` → blob (`daymark-2027-<month>-calendar.webp`), with an automatic inline fallback link if the remote image host blocks direct cross-origin downloads.
+  - Graceful loading spinner, error state with retry and direct source link (`manatelugucalendar.com`).
+
+### 4. Multi-Color Themes & Dark Mode
 - Powered by **Tailwind CSS v4** (`@custom-variant dark (&:where(.dark, .dark *));`) and **DaisyUI v5** semantic tokens.
 - **5 Accent Palettes**: `Crimson`, `Cobalt`, `Emerald`, `Amber`, and `Plum`.
 - Every accent palette works across both **Light** and **Dark** modes with contrast-adjusted text colors (including dark ink on Amber buttons).
 
-### 4. Smooth Framer Motion Animations
+### 5. Smooth Framer Motion Animations
 - Wrapped globally in `<MotionConfig reducedMotion="user">` to honor system reduced-motion preferences.
 - Smooth crossfade transitions between the landing page and calendar workspace.
 - Spring entrance/exit animations on the name modal and floating mini widget.
@@ -81,10 +92,11 @@ When not typing inside an input field inside the calendar workspace:
 
 | Key | Action |
 | --- | --- |
-| `←` / `→` | Step to the previous / next day |
+| `←` / `→` | Step to the previous / next day (or switch months while the `.webp` sheet dialog is open) |
 | `T` | Jump to **Jan 01, 2027** (or **Today** once in 2027) |
 | `F` | Toggle favorite on the selected day |
 | `Y` | Toggle between Month view and Full-Year 2027 overview |
+| `Esc` | Close the open monthly `.webp` calendar sheet dialog |
 
 ---
 
@@ -125,11 +137,12 @@ All user data stays privately in the browser:
     │   └── useLocalState.ts          # Persistent user preferences, favorites, events, and theme syncing
     ├── utils/
     │   ├── calendarUtils.ts          # Date math, Jan 1 2027 / Today logic, festival classifier, moon phases
-    │   ├── exportUtils.ts            # .ics calendar export, Canvas PNG widget generator, HTML embed snippet
+    │   ├── exportUtils.ts            # .ics export, Canvas PNG widget generator, HTML embed & .webp downloader
     │   └── themes.ts                 # Accent palette definitions & EN/TE month/weekday labels
     └── components/
         ├── LandingPage.tsx           # Hero with live 3-panel preview, Bento Features, About, Contact & Footer
         ├── NamePromptModal.tsx       # Animated DaisyUI modal for entering/updating user name
+        ├── MonthImageModal.tsx       # Animated dialog for viewing, zooming, switching & downloading .webp sheets
         ├── CalendarWorkspace.tsx     # Main workspace header, mobile pane tabs, 3-panel layout & shortcuts
         ├── DayFocusPanel.tsx         # Left panel: selected day, tithi, moon phase, favorite, events & countdown
         ├── CalendarGridPanel.tsx     # Middle panel: month strip, minimalist month grid & full-year overview

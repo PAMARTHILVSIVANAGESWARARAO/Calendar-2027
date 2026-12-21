@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Grid3X3, LayoutGrid, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Grid3X3, Image as ImageIcon, LayoutGrid, RefreshCw } from 'lucide-react';
 import {
   AccentTheme,
   CalendarLayoutMode,
@@ -32,6 +32,7 @@ interface CalendarGridPanelProps {
   lastSyncedAt: string | null;
   onJumpToday: () => void;
   isRealToday2027: boolean;
+  onOpenMonthImage: (monthId: number) => void;
 }
 
 export const CalendarGridPanel: React.FC<CalendarGridPanelProps> = ({
@@ -51,6 +52,7 @@ export const CalendarGridPanel: React.FC<CalendarGridPanelProps> = ({
   lastSyncedAt,
   onJumpToday,
   isRealToday2027,
+  onOpenMonthImage,
 }) => {
   const accentInk = accent === 'amber' ? '#14171f' : '#ffffff';
   const monthData = months.find((m) => m.id === selectedMonth) ?? months[0];
@@ -136,6 +138,22 @@ export const CalendarGridPanel: React.FC<CalendarGridPanelProps> = ({
               : lang === 'te'
               ? 'జన 01'
               : 'Jan 01'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenMonthImage(selectedMonth)}
+            title={
+              lang === 'te'
+                ? `${MONTH_NAMES.te[selectedMonth - 1]} పూర్తి క్యాలెండర్ చిత్రం (.webp)`
+                : `View ${MONTH_NAMES.en[selectedMonth - 1]} full calendar sheet (.webp)`
+            }
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--dm-border)] px-2.5 text-xs font-medium text-[var(--dm-text-muted)] hover:bg-[var(--dm-surface-muted)] hover:text-[var(--dm-text)] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <ImageIcon className="h-3.5 w-3.5" style={{ color: 'var(--dm-accent)' }} />
+            <span className="hidden sm:inline whitespace-nowrap">
+              {lang === 'te' ? 'చిత్రం' : 'Sheet'}
+            </span>
           </button>
 
           <button

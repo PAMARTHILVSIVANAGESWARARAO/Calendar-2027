@@ -59,6 +59,7 @@ interface MonthInsightsPanelProps {
   showFloatingWidget: boolean;
   onToggleFloatingWidget: () => void;
   nextMajorFestival: FlatFestival | null;
+  onOpenMonthImage: (monthId: number) => void;
 }
 
 export const MonthInsightsPanel: React.FC<MonthInsightsPanelProps> = ({
@@ -81,6 +82,7 @@ export const MonthInsightsPanel: React.FC<MonthInsightsPanelProps> = ({
   showFloatingWidget,
   onToggleFloatingWidget,
   nextMajorFestival,
+  onOpenMonthImage,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [scopeAllYear, setScopeAllYear] = useState(false);
@@ -577,10 +579,23 @@ export const MonthInsightsPanel: React.FC<MonthInsightsPanelProps> = ({
 
               <button
                 type="button"
-                onClick={handleDownloadPng}
+                onClick={() => onOpenMonthImage(selectedMonth)}
                 className="flex w-full items-center gap-2 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-surface)] px-3.5 py-2.5 text-xs font-semibold text-[var(--dm-text)] hover:border-[var(--dm-accent)] transition-colors cursor-pointer"
               >
                 <ImageIcon className="h-4 w-4" style={{ color: 'var(--dm-accent)' }} />
+                <span>
+                  {lang === 'te'
+                    ? `${MONTH_SHORT.te[selectedMonth - 1]} పూర్తి షీట్ (.webp)`
+                    : `View ${MONTH_SHORT.en[selectedMonth - 1]} Sheet (.webp)`}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                className="flex w-full items-center gap-2 rounded-xl border border-[var(--dm-border)] bg-[var(--dm-surface)] px-3.5 py-2.5 text-xs font-semibold text-[var(--dm-text)] hover:border-[var(--dm-accent)] transition-colors cursor-pointer"
+              >
+                <Download className="h-4 w-4" style={{ color: 'var(--dm-accent)' }} />
                 <span>{lang === 'te' ? 'PNG విడ్జెట్ డౌన్‌లోడ్' : 'Download PNG Widget'}</span>
               </button>
 
@@ -635,18 +650,22 @@ export const MonthInsightsPanel: React.FC<MonthInsightsPanelProps> = ({
 
       {/* Subtle Footer Action */}
       {activeTab === 'festivals' && (
-        <div className="border-t border-[var(--dm-border)] px-4 py-3">
+        <div className="grid grid-cols-2 gap-2 border-t border-[var(--dm-border)] px-4 py-3">
+          <button
+            type="button"
+            onClick={() => onOpenMonthImage(selectedMonth)}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--dm-border)] bg-[var(--dm-surface)] py-2 text-xs font-semibold text-[var(--dm-text)] hover:border-[var(--dm-accent)] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <ImageIcon className="h-3.5 w-3.5" style={{ color: 'var(--dm-accent)' }} />
+            <span>{lang === 'te' ? 'పూర్తి చిత్రం' : 'Month Sheet'}</span>
+          </button>
           <button
             type="button"
             onClick={handleExportMonthIcs}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--dm-border)] bg-[var(--dm-surface)] py-2 text-xs font-semibold text-[var(--dm-text)] hover:border-[var(--dm-accent)] transition-colors cursor-pointer"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--dm-border)] bg-[var(--dm-surface)] py-2 text-xs font-semibold text-[var(--dm-text)] hover:border-[var(--dm-accent)] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5" style={{ color: 'var(--dm-accent)' }} />
-            <span>
-              {lang === 'te'
-                ? `${MONTH_NAMES.te[selectedMonth - 1]} పండుగలు సేవ్ (.ics)`
-                : `Export ${MONTH_SHORT.en[selectedMonth - 1]} Festivals (.ics)`}
-            </span>
+            <span>{lang === 'te' ? 'సేవ్ (.ics)' : 'Export .ics'}</span>
           </button>
         </div>
       )}
