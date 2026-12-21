@@ -2,6 +2,7 @@
 
 Daymark is a responsive, bilingual (**English & Telugu**) 2027 calendar web application built with **React**, **TypeScript**, **Tailwind CSS v4**, **DaisyUI v5**, and **Framer Motion**. It pairs a minimalist three-panel calendar workspace with daily tithi astrology, lunar phase visualization, monthly and full-year views, full-month traditional Telugu `.webp` calendar sheet previews and downloads, personal events, favorited days, multi-color light/dark themes, and downloadable widgets.
 
+<a href="https://calendar-2027.onrender.com/"><img src="./ThumbnailImage.png" alt="Application Thumbnail"/></a>
 ---
 
 ## Key Features
