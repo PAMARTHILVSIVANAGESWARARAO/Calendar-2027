@@ -1,0 +1,6 @@
+{
+  "name": "Daymark 2027 Calendar",
+  "description": "Minimalist bilingual 2027 calendar with English and Telugu festivals, daily tithi astrology, personal events, favorites, multi-color DaisyUI themes, and downloadable widgets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

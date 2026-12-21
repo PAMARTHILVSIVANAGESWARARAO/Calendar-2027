@@ -1,0 +1,183 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@plugin "daisyui" {
+  themes: light --default, dark --prefersdark;
+}
+
+/* Custom semantic tokens synced to theme color + dark mode */
+:root {
+  --dm-font-display: "Plus Jakarta Sans", "Noto Sans Telugu", system-ui, sans-serif;
+  --dm-font-body: "DM Sans", "Noto Sans Telugu", system-ui, sans-serif;
+
+  /* Default: Crimson Coral (inspired by reference image) */
+  --dm-accent: #f02d4e;
+  --dm-accent-strong: #d41c3c;
+  --dm-accent-soft: #fff0f3;
+  --dm-accent-ink: #ffffff;
+  --dm-dot-festival: #4f46e5;
+  --dm-dot-note: #d97706;
+  --dm-canvas: #f4f5f7;
+  --dm-surface: #ffffff;
+  --dm-surface-muted: #f8f9fb;
+  --dm-border: #e5e7eb;
+  --dm-text: #14171f;
+  --dm-text-muted: #5c6475;
+  --dm-text-subtle: #8b93a5;
+
+  /* Sync DaisyUI v5 semantic tokens */
+  --color-primary: var(--dm-accent);
+  --color-primary-content: #ffffff;
+  --color-base-100: var(--dm-surface);
+  --color-base-200: var(--dm-canvas);
+  --color-base-300: var(--dm-border);
+  --color-base-content: var(--dm-text);
+}
+
+.dark {
+  --dm-canvas: #0e1015;
+  --dm-surface: #151821;
+  --dm-surface-muted: #1b1f2a;
+  --dm-border: #262b38;
+  --dm-text: #f3f4f6;
+  --dm-text-muted: #a1a8b8;
+  --dm-text-subtle: #6e7688;
+  --dm-accent-soft: rgba(240, 45, 78, 0.14);
+  --dm-dot-festival: #818cf8;
+  --dm-dot-note: #fbbf24;
+
+  --color-base-100: var(--dm-surface);
+  --color-base-200: var(--dm-canvas);
+  --color-base-300: var(--dm-border);
+  --color-base-content: var(--dm-text);
+}
+
+/* Multi-color accent palettes */
+[data-accent="crimson"] {
+  --dm-accent: #f02d4e;
+  --dm-accent-strong: #d41c3c;
+  --dm-accent-soft: #fff0f3;
+  --dm-dot-festival: #4f46e5;
+}
+.dark[data-accent="crimson"] {
+  --dm-accent: #f43f5e;
+  --dm-accent-strong: #e11d48;
+  --dm-accent-soft: rgba(244, 63, 94, 0.16);
+  --dm-dot-festival: #818cf8;
+}
+
+[data-accent="cobalt"] {
+  --dm-accent: #2563eb;
+  --dm-accent-strong: #1d4ed8;
+  --dm-accent-soft: #eff6ff;
+  --dm-dot-festival: #e11d48;
+}
+.dark[data-accent="cobalt"] {
+  --dm-accent: #3b82f6;
+  --dm-accent-strong: #2563eb;
+  --dm-accent-soft: rgba(59, 130, 246, 0.16);
+  --dm-dot-festival: #fb7185;
+}
+
+[data-accent="emerald"] {
+  --dm-accent: #0f766e;
+  --dm-accent-strong: #0d5d57;
+  --dm-accent-soft: #f0fdfa;
+  --dm-dot-festival: #b45309;
+}
+.dark[data-accent="emerald"] {
+  --dm-accent: #14b8a6;
+  --dm-accent-strong: #0d9488;
+  --dm-accent-soft: rgba(20, 184, 166, 0.16);
+  --dm-dot-festival: #fbbf24;
+}
+
+[data-accent="amber"] {
+  --dm-accent: #d97706;
+  --dm-accent-strong: #b45309;
+  --dm-accent-soft: #fffbeb;
+  --dm-dot-festival: #2563eb;
+}
+.dark[data-accent="amber"] {
+  --dm-accent: #f59e0b;
+  --dm-accent-strong: #d97706;
+  --dm-accent-soft: rgba(245, 158, 11, 0.16);
+  --dm-dot-festival: #60a5fa;
+}
+
+[data-accent="plum"] {
+  --dm-accent: #7c3aed;
+  --dm-accent-strong: #6d28d9;
+  --dm-accent-soft: #f5f3ff;
+  --dm-dot-festival: #0d9488;
+}
+.dark[data-accent="plum"] {
+  --dm-accent: #8b5cf6;
+  --dm-accent-strong: #7c3aed;
+  --dm-accent-soft: rgba(139, 92, 246, 0.16);
+  --dm-dot-festival: #2dd4bf;
+}
+
+@layer base {
+  html {
+    font-family: var(--dm-font-body);
+    background-color: var(--dm-canvas);
+    color: var(--dm-text);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--dm-canvas);
+    color: var(--dm-text);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--dm-font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars for inner vertical panels */
+.dm-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--dm-border) transparent;
+}
+.dm-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.dm-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dm-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--dm-border);
+  border-radius: 9999px;
+}
+
+/* Print layout for clean calendar sheet */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-full {
+    box-shadow: none !important;
+    border: 1px solid #d1d5db !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
